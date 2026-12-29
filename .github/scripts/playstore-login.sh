@@ -140,13 +140,30 @@ login() {
     dump_ui "setelahnext"
   fi
 
-  # kalau muncul isian nomor HP, pilih "Use email instead"
-  if ! grep -qi "EditText" "$OUT/ui-setelahnext.xml"; then
-    say "cari opsi pakai email"
-    wait_tap "useemail" "(use email|gunakan email|use your email|email instead)" 8 || true
-    sleep 6
-    shot "04-setelah-useemail"
-  fi
+  # layar "No accounts found" / isian nomor HP: cari jalan ke login pakai email
+  local i
+  for ((i=1; i<=10; i++)); do
+    dump_ui "flow$i"
+    if grep -qi "EditText" "$OUT/ui-flow$i.xml"; then
+      say "kolom isian sudah muncul (ronde $i)"
+      break
+    fi
+    if grep -qiE "sign in another way|masuk dengan cara lain" "$OUT/ui-flow$i.xml"; then
+      say "tap SIGN IN ANOTHER WAY (ronde $i)"
+      wait_tap "another$i" "(sign in another way|masuk dengan cara lain)" 3 || true
+      sleep 6
+      shot "04-anotherway"
+      continue
+    fi
+    if grep -qiE "use email|gunakan email|email instead|another|other way" "$OUT/ui-flow$i.xml"; then
+      say "tap opsi email (ronde $i)"
+      wait_tap "opt$i" "(use email|gunakan email|email instead)" 3 || true
+      sleep 6
+      continue
+    fi
+    sleep 4
+  done
+  shot "04-sebelum-email"
 
   wait_edit_type "email" "$E" || return 1
   sleep 3
