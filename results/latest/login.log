@@ -2,7 +2,9 @@
 [login] buka Settings > Add account > Google
 [login] tap [google] '(^google$|google)' di 284 871
 [login] layar perkenalan, tekan NEXT
-[login] TIDAK KETEMU [next0] '(^next$|^berikutnya$)'
+[login] tap [next0] '(^next$|^berikutnya$)' di 904 2175
+[login] cari opsi pakai email
+[login] TIDAK KETEMU [useemail] '(use email|gunakan email|use your email|email instead)'
 [login] kolom [email] belum ada (percobaan 1)
 [login] kolom [email] belum ada (percobaan 2)
 [login] kolom [email] belum ada (percobaan 3)
