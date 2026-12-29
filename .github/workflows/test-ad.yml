@@ -27,7 +27,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: google_apis_playstore
           arch: x86_64
           profile: pixel_5
           force-avd-creation: true
@@ -40,25 +40,28 @@ jobs:
             mkdir -p out
             adb shell settings put global window_animation_scale 0
             mkdir -p x && unzip -o animals.xapk -d x > /dev/null
-            find x -name '*.apk' | head
             adb install-multiple -r -d $(find x -name '*.apk' | tr '\n' ' ')
             adb shell wm size
             adb shell monkey -p com.animals.star.tap -c android.intent.category.LAUNCHER 1
-            sleep 25
+            sleep 20
             echo "PID: $(adb shell pidof com.animals.star.tap)"
             adb exec-out screencap -p > out/01-buka.png
-            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+            adb shell dumpsys window | grep -E 'mCurrentFocus' || true
+            adb shell input tap 916 546
+            sleep 2
+            adb shell input tap 848 1247
+            sleep 10
+            adb exec-out screencap -p > out/02-setuju.png
+            adb shell dumpsys window | grep -E 'mCurrentFocus' || true
             adb shell dumpsys package com.animals.star.tap | grep -m3 -iE 'primaryCpuAbi|versionName' || true
+            sleep 10
+            adb exec-out screencap -p > out/03-home.png
             adb shell input tap 1016 76
-            sleep 3
-            adb exec-out screencap -p > out/02-setelah-tutup.png
-            adb shell input tap 540 1770
             sleep 4
-            adb exec-out screencap -p > out/03-klaim.png
-            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
-            adb shell input tap 956 96
+            adb exec-out screencap -p > out/04-tutup-x.png
+            adb shell input tap 540 2200
             sleep 4
-            adb exec-out screencap -p > out/04-tarik.png
+            adb exec-out screencap -p > out/05-klaim.png
             ls -lh out
 
       - name: Upload screenshots
