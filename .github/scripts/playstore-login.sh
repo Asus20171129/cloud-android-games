@@ -1,8 +1,7 @@
 #!/bin/bash
 # Login akun Google di emulator pakai akun dari environment:
 #   GMAIL_EMAIL, GMAIL_PASSWORD
-# v4: tutup dulu dialog "isn't responding" (launcher ANR) yang menutupi layar,
-#     baru masuk Settings > Add account > Google.
+# v6: layar "Sign in with ease" -> NEXT -> "Use email instead" -> email -> pass.
 set -u
 set -x
 OUT="${OUT:-out}"
@@ -48,15 +47,14 @@ for n in root.iter('node'):
 PY
 }
 
-# tutup dialog ANR / popup sistem yang menutupi layar
 dismiss_popups() {
   local i xy
-  for ((i=1; i<=6; i++)); do
+  for ((i=1; i<=4; i++)); do
     dump_ui "popup"
-    if grep -qiE "isn't responding|not responding|tidak merespons|Close app|Tutup aplikasi" "$OUT/ui-popup.xml"; then
+    if grep -qiE "isn't responding|not responding|tidak merespons" "$OUT/ui-popup.xml"; then
       xy=$(find_xy "(^wait$|^tunggu$|wait)" "$OUT/ui-popup.xml")
       if [ -n "$xy" ]; then
-        say "tutup dialog ANR, tap Wait di $xy"
+        say "tutup dialog ANR"
         adb shell input tap $xy
         sleep 4
         continue
@@ -87,7 +85,7 @@ wait_tap() {
 
 wait_edit_type() {
   local name="$1" val="$2" i xy
-  for ((i=1; i<=25; i++)); do
+  for ((i=1; i<=20; i++)); do
     dismiss_popups
     dump_ui "$name"
     xy=$(find_edit_xy "$OUT/ui-$name.xml")
@@ -101,7 +99,6 @@ wait_edit_type() {
       return 0
     fi
     say "kolom [$name] belum ada (percobaan $i)"
-    [ $i -eq 5 ] && shot "tunggu-$name"
     sleep 3
   done
   say "GAGAL: kolom [$name] tidak muncul"
@@ -119,59 +116,55 @@ login() {
   fi
   say "mulai login akun Google sebagai $E"
   adb shell pm clear com.android.vending >/dev/null 2>&1 || true
-  sleep 10
+  sleep 8
   dismiss_popups
-  shot "01-awal"
 
-  say "buka Settings > Add account"
+  say "buka Settings > Add account > Google"
   adb shell am start -a android.settings.ADD_ACCOUNT_SETTINGS --es account_types com.google >/dev/null 2>&1
+  sleep 8
+  dismiss_popups
+  shot "01-add-account"
+  wait_tap "google" "(^google$|google)" 10 || return 1
   sleep 10
   dismiss_popups
-  shot "02-add-account"
-  dump_ui "addaccount"
+  shot "02-setelah-google"
 
-  if ! wait_tap "google" "(^google$|google)" 10; then
-    say "coba intent akun GMS langsung"
-    adb shell am start -n com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity >/dev/null 2>&1 || true
-    sleep 12
-    shot "02b-gms"
-  fi
-  sleep 10
-  dismiss_popups
-  shot "03-layar-login"
+  # layar "Sign in with ease": tekan NEXT untuk masuk ke isian
   dump_ui "intro"
-
-  # layar perkenalan Google: lewati pencarian akun lewat nomor HP
-  if grep -qiE "sign in with ease|skip|lewati" "$OUT/ui-intro.xml"; then
-    say "layar perkenalan Google, tap SKIP"
-    wait_tap "skip" "(^skip$|^lewati$|skip)" 6 || adb shell input tap 100 2290
+  if grep -qiE "sign in with ease|sign in|masuk" "$OUT/ui-intro.xml"; then
+    say "layar perkenalan, tekan NEXT"
+    wait_tap "next0" "(^next$|^berikutnya$)" 6 || true
     sleep 8
     dismiss_popups
-    shot "03b-setelah-skip"
-    dump_ui "setelahskip"
-    if ! grep -qi "EditText" "$OUT/ui-setelahskip.xml"; then
-      say "belum ada kolom, tap NEXT"
-      wait_tap "next0" "(^next$|^berikutnya$|next)" 5 || true
-      sleep 8
-      shot "03c-setelah-next"
-    fi
+    shot "03-setelah-next"
+    dump_ui "setelahnext"
   fi
-  sleep 5
-  shot "04-sebelum-email"
+
+  # kalau muncul isian nomor HP, pilih "Use email instead"
+  if ! grep -qi "EditText" "$OUT/ui-setelahnext.xml"; then
+    say "cari opsi pakai email"
+    wait_tap "useemail" "(use email|gunakan email|use your email|email instead)" 8 || true
+    sleep 6
+    shot "04-setelah-useemail"
+  fi
 
   wait_edit_type "email" "$E" || return 1
-  wait_tap "next1" "(next|berikutnya)" 10 || adb shell input keyevent 66
+  sleep 3
+  wait_tap "next1" "(^next$|^berikutnya$|next)" 10 || adb shell input keyevent 66
   sleep 12
   dismiss_popups
   shot "05-setelah-email"
 
   wait_edit_type "pass" "$P" || return 1
-  wait_tap "next2" "(next|berikutnya|sign in|masuk)" 10 || adb shell input keyevent 66
-  sleep 14
+  sleep 3
+  wait_tap "next2" "(^next$|^berikutnya$|sign in|masuk)" 10 || adb shell input keyevent 66
+  sleep 15
   dismiss_popups
   shot "06-setelah-pass"
 
-  wait_tap "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju)" 10 || say "tidak ada tombol persetujuan"
+  wait_tap "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju|more|lainnya)" 10 || say "tidak ada tombol persetujuan"
+  sleep 8
+  wait_tap "agree2" "(i agree|saya setuju|accept|terima|setuju)" 6 || true
   sleep 10
   dismiss_popups
   shot "07-akhir"
