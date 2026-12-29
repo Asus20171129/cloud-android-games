@@ -39,12 +39,16 @@ jobs:
             set -x
             mkdir -p out
             adb shell settings put global window_animation_scale 0
-            adb install-multiple -r -d $(unzip -Z1 animals.xapk | grep '\.apk$')
+            mkdir -p x && unzip -o animals.xapk -d x > /dev/null
+            find x -name '*.apk' | head
+            adb install-multiple -r -d $(find x -name '*.apk' | tr '\n' ' ')
             adb shell wm size
             adb shell monkey -p com.animals.star.tap -c android.intent.category.LAUNCHER 1
             sleep 25
+            echo "PID: $(adb shell pidof com.animals.star.tap)"
             adb exec-out screencap -p > out/01-buka.png
             adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+            adb shell dumpsys package com.animals.star.tap | grep -m3 -iE 'primaryCpuAbi|versionName' || true
             adb shell input tap 1016 76
             sleep 3
             adb exec-out screencap -p > out/02-setelah-tutup.png
