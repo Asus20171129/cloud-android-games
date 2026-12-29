@@ -2,9 +2,11 @@
 [login] buka Settings > Add account > Google
 [login] tap [google] '(^google$|google)' di 284 871
 [login] layar perkenalan, tekan NEXT
-[login] tap [next0] '(^next$|^berikutnya$)' di 905 2155
-[login] kolom isian sudah muncul (ronde 1)
-[login] ketik [email] di 540 938 (percobaan 1)
+[login] tap [next0] '(^next$|^berikutnya$)' di 904 2175
+[login] tap SIGN IN ANOTHER WAY (ronde 1)
+[login] tap [another1] '(sign in another way|masuk dengan cara lain)' di 771 2175
+[login] kolom isian sudah muncul (ronde 2)
+[login] ketik [email] di 540 939 (percobaan 1)
 [login] TIDAK KETEMU [next1] '(^next$|^berikutnya$|next)'
 [login] kolom [pass] belum ada (percobaan 1)
 [login] kolom [pass] belum ada (percobaan 2)
