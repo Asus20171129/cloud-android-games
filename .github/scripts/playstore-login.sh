@@ -139,8 +139,23 @@ login() {
   sleep 10
   dismiss_popups
   shot "03-layar-login"
+  dump_ui "intro"
 
-  wait_tap "signin2" "(sign in|masuk)" 4 || true
+  # layar perkenalan Google: lewati pencarian akun lewat nomor HP
+  if grep -qiE "sign in with ease|skip|lewati" "$OUT/ui-intro.xml"; then
+    say "layar perkenalan Google, tap SKIP"
+    wait_tap "skip" "(^skip$|^lewati$|skip)" 6 || adb shell input tap 100 2290
+    sleep 8
+    dismiss_popups
+    shot "03b-setelah-skip"
+    dump_ui "setelahskip"
+    if ! grep -qi "EditText" "$OUT/ui-setelahskip.xml"; then
+      say "belum ada kolom, tap NEXT"
+      wait_tap "next0" "(^next$|^berikutnya$|next)" 5 || true
+      sleep 8
+      shot "03c-setelah-next"
+    fi
+  fi
   sleep 5
   shot "04-sebelum-email"
 
