@@ -1,8 +1,8 @@
 #!/bin/bash
 # Login akun Google di emulator pakai akun dari environment:
 #   GMAIL_EMAIL, GMAIL_PASSWORD
-# v3: lewat Settings > Add account (bukan tombol Sign in Play Store yang macet
-#     karena vending error "Storage info not created for GMS or Play Store").
+# v4: tutup dulu dialog "isn't responding" (launcher ANR) yang menutupi layar,
+#     baru masuk Settings > Add account > Google.
 set -u
 set -x
 OUT="${OUT:-out}"
@@ -48,9 +48,28 @@ for n in root.iter('node'):
 PY
 }
 
+# tutup dialog ANR / popup sistem yang menutupi layar
+dismiss_popups() {
+  local i xy
+  for ((i=1; i<=6; i++)); do
+    dump_ui "popup"
+    if grep -qiE "isn't responding|not responding|tidak merespons|Close app|Tutup aplikasi" "$OUT/ui-popup.xml"; then
+      xy=$(find_xy "(^wait$|^tunggu$|wait)" "$OUT/ui-popup.xml")
+      if [ -n "$xy" ]; then
+        say "tutup dialog ANR, tap Wait di $xy"
+        adb shell input tap $xy
+        sleep 4
+        continue
+      fi
+    fi
+    return 0
+  done
+}
+
 wait_tap() {
   local name="$1" pat="$2" tries="${3:-12}" i xy
   for ((i=1; i<=tries; i++)); do
+    dismiss_popups
     dump_ui "$name"
     xy=$(find_xy "$pat" "$OUT/ui-$name.xml")
     if [ -n "$xy" ]; then
@@ -69,6 +88,7 @@ wait_tap() {
 wait_edit_type() {
   local name="$1" val="$2" i xy
   for ((i=1; i<=25; i++)); do
+    dismiss_popups
     dump_ui "$name"
     xy=$(find_edit_xy "$OUT/ui-$name.xml")
     if [ -n "$xy" ]; then
@@ -98,45 +118,47 @@ login() {
     return 1
   fi
   say "mulai login akun Google sebagai $E"
-
-  # beri waktu GMS selesai inisialisasi (sumber error "Storage info not created")
   adb shell pm clear com.android.vending >/dev/null 2>&1 || true
-  sleep 20
+  sleep 10
+  dismiss_popups
   shot "01-awal"
 
   say "buka Settings > Add account"
   adb shell am start -a android.settings.ADD_ACCOUNT_SETTINGS --es account_types com.google >/dev/null 2>&1
-  sleep 8
+  sleep 10
+  dismiss_popups
   shot "02-add-account"
   dump_ui "addaccount"
 
-  if ! wait_tap "google" "(^google$|google)" 8; then
+  if ! wait_tap "google" "(^google$|google)" 10; then
     say "coba intent akun GMS langsung"
     adb shell am start -n com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity >/dev/null 2>&1 || true
-    sleep 10
+    sleep 12
     shot "02b-gms"
   fi
   sleep 10
+  dismiss_popups
   shot "03-layar-login"
-  dump_ui "login"
 
-  # kalau muncul pilihan "Sign in" dulu
   wait_tap "signin2" "(sign in|masuk)" 4 || true
   sleep 5
   shot "04-sebelum-email"
 
-  wait_edit_type "email" "$E" || { adb logcat -d | grep -iE "auth|vending|gms" | tail -50 > "$OUT/logcat-slice.txt"; return 1; }
+  wait_edit_type "email" "$E" || return 1
   wait_tap "next1" "(next|berikutnya)" 10 || adb shell input keyevent 66
-  sleep 10
+  sleep 12
+  dismiss_popups
   shot "05-setelah-email"
 
   wait_edit_type "pass" "$P" || return 1
   wait_tap "next2" "(next|berikutnya|sign in|masuk)" 10 || adb shell input keyevent 66
-  sleep 12
+  sleep 14
+  dismiss_popups
   shot "06-setelah-pass"
 
   wait_tap "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju)" 10 || say "tidak ada tombol persetujuan"
   sleep 10
+  dismiss_popups
   shot "07-akhir"
   dump_ui "akhir"
   adb shell dumpsys account | grep -i -m10 "google" || say "belum ada akun google di perangkat"
