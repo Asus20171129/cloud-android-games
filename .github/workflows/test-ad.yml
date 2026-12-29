@@ -1,0 +1,66 @@
+name: Test Iklan - 1 HP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test iklan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download XAPK
+        run: |
+          curl -L --retry 2 -o animals.xapk "https://d.apkpure.net/b/XAPK/com.animals.star.tap?version=latest"
+          ls -lh animals.xapk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo chmod 666 /dev/kvm
+
+      - name: Emulator + screenshot iklan
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          emulator-options: >-
+            -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect
+            -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            set -x
+            mkdir -p out
+            adb shell settings put global window_animation_scale 0
+            adb install-multiple -r -d $(unzip -Z1 animals.xapk | grep '\.apk$')
+            adb shell wm size
+            adb shell monkey -p com.animals.star.tap -c android.intent.category.LAUNCHER 1
+            sleep 25
+            adb exec-out screencap -p > out/01-buka.png
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+            adb shell input tap 1016 76
+            sleep 3
+            adb exec-out screencap -p > out/02-setelah-tutup.png
+            adb shell input tap 540 1770
+            sleep 4
+            adb exec-out screencap -p > out/03-klaim.png
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+            adb shell input tap 956 96
+            sleep 4
+            adb exec-out screencap -p > out/04-tarik.png
+            ls -lh out
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-iklan
+          path: out/*.png
+          if-no-files-found: ignore
