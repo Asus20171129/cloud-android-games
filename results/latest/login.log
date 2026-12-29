@@ -62,3 +62,7 @@
 [login] TIDAK KETEMU tombol [agree] (i agree|saya setuju|accept|terima|allow|izinkan|setuju)
 [login] coba tap posisi tombol setuju
 [login] TIDAK KETEMU tombol [agree2] (i agree|saya setuju|accept|terima|setuju|got it|ok)
+[login] belum ada akun google di perangkat
+[login] SELESAI percobaan login
+[login] akun belum masuk, ulangi login dari awal (percobaan 3)
+[login] GAGAL TOTAL: akun google belum masuk setelah 3 percobaan
