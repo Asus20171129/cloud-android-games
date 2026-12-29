@@ -100,8 +100,6 @@ wait_edit_type() {
       sleep 1
       adb shell input text "$(esc "${val: -1}")"
       sleep 2
-      adb shell input keyevent 111
-      sleep 2
       shot "isi-$name"
       return 0
     fi
@@ -174,7 +172,12 @@ login() {
 
   wait_edit_type "email" "$E" || return 1
   sleep 3
-  wait_tap "next1" "(^next$|^berikutnya$|next)" 10 || adb shell input keyevent 66
+  if ! wait_tap "next1" "(^next$|^berikutnya$|next)" 10; then
+    say "tombol Next tidak terbaca, tap posisi tetap"
+    adb shell input tap 908 1215
+    sleep 2
+    adb shell input keyevent 66
+  fi
   sleep 12
   dismiss_popups
   shot "05-setelah-email"
