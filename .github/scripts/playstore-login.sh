@@ -136,6 +136,57 @@ wait_tap() {
   return 1
 }
 
+# baca isi kotak teks dari dump
+edit_text() {
+  python3 - "$1" <<'PY'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: sys.exit(0)
+for n in root.iter('node'):
+    if 'EditText' in (n.get('class') or ''):
+        print((n.get('text') or '').strip())
+        sys.exit(0)
+PY
+}
+
+# isi kotak teks dan pastikan halaman membaca isinya
+type_field() {
+  local name="$1" val="$2" rnd="$3" i xy got
+  for ((i=1; i<=12; i++)); do
+    dismiss_popups
+    dump_ui "$name"
+    xy=$(find_edit_xy "$OUT/ui-$name.xml")
+    if [ -n "$xy" ]; then
+      say "ketik [$name] di $xy (ronde $rnd percobaan $i)"
+      adb shell input tap $xy
+      sleep 2
+      adb shell input keyevent 123
+      adb shell input keyevent 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67
+      sleep 1
+      adb shell input text "$(esc "$val")"
+      sleep 2
+      adb shell input keyevent 67
+      sleep 1
+      adb shell input text "$(esc "${val: -1}")"
+      sleep 2
+      dump_ui "$name-cek"
+      got=$(edit_text "$OUT/ui-$name-cek.xml")
+      shot "isi-$name-$rnd"
+      if [ "$got" = "$val" ]; then
+        say "isi [$name] cocok"
+        return 0
+      fi
+      say "isi [$name] masih beda: '$got', ulangi"
+      continue
+    fi
+    say "kolom [$name] belum ada (percobaan $i)"
+    sleep 3
+  done
+  say "GAGAL: kolom [$name] tidak siap"
+  shot "gagal-$name"
+  return 1
+}
+
 wait_edit_type() {
   local name="$1" val="$2" i xy
   for ((i=1; i<=20; i++)); do
@@ -223,19 +274,31 @@ login() {
   done
   shot "04-sebelum-email"
 
-  wait_edit_type "email" "$E" || return 1
-  sleep 3
-  if ! wait_tap "next1" "(^next$|^berikutnya$|next)" 10; then
-    say "tombol Next tidak terbaca, tap posisi tetap"
-    adb shell input tap 908 1215
-    sleep 2
-    adb shell input keyevent 66
-  fi
-  sleep 12
-  dismiss_popups
-  shot "05-setelah-email"
+  # isi email sampai halaman benar-benar menerimanya
+  local ea ok
+  ok=0
+  for ((ea=1; ea<=4; ea++)); do
+    type_field "email" "$E" "$ea" || return 1
+    if ! wait_tap "next1" "(^next$|^berikutnya$|next)" 10; then
+      say "tombol Next tidak terbaca, tap posisi tetap"
+      adb shell input tap 908 1290
+      sleep 2
+      adb shell input keyevent 66
+    fi
+    sleep 10
+    dismiss_popups
+    shot "05-setelah-email-$ea"
+    dump_ui "setelahemail$ea"
+    if grep -qiE "enter an email or phone number|masukkan email" "$OUT/ui-setelahemail$ea.xml"; then
+      say "halaman bilang email kosong, ulangi isi (ronde $ea)"
+      continue
+    fi
+    ok=1
+    break
+  done
+  [ "$ok" = "1" ] || say "email tetap ditolak, lanjut saja"
 
-  wait_edit_type "pass" "$P" || return 1
+  type_field "pass" "$P" "1" || return 1
   sleep 3
   wait_tap "next2" "(^next$|^berikutnya$|sign in|masuk)" 10 || adb shell input keyevent 66
   sleep 5
@@ -257,6 +320,7 @@ login() {
   dump_ui "akhir"
   publish
   adb shell dumpsys account > "$OUT/account.txt" 2>&1 || true
+  cat "$OUT/account.txt" >> "$LOG" 2>/dev/null || true
   if grep -q "boslilin321@gmail.com" "$OUT/account.txt"; then
     say "AKUN GOOGLE SUDAH MASUK"
   else
