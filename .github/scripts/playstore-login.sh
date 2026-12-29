@@ -1,7 +1,6 @@
 #!/bin/bash
 # Login akun Google di emulator pakai akun dari environment:
 #   GMAIL_EMAIL, GMAIL_PASSWORD
-# v6: layar "Sign in with ease" -> NEXT -> "Use email instead" -> email -> pass.
 set -u
 set -x
 OUT="${OUT:-out}"
@@ -187,37 +186,9 @@ type_field() {
   return 1
 }
 
-wait_edit_type() {
-  local name="$1" val="$2" i xy
-  for ((i=1; i<=20; i++)); do
-    dismiss_popups
-    dump_ui "$name"
-    xy=$(find_edit_xy "$OUT/ui-$name.xml")
-    if [ -n "$xy" ]; then
-      say "ketik [$name] di $xy (percobaan $i)"
-      adb shell input tap $xy
-      sleep 2
-      adb shell input text "$(esc "$val")"
-      sleep 2
-      # pancing event input di halaman web, supaya nilainya terbaca
-      adb shell input keyevent 67
-      sleep 1
-      adb shell input text "$(esc "${val: -1}")"
-      sleep 2
-      shot "isi-$name"
-      return 0
-    fi
-    say "kolom [$name] belum ada (percobaan $i)"
-    sleep 3
-  done
-  say "GAGAL: kolom [$name] tidak muncul"
-  shot "gagal-$name"
-  return 1
-}
-
 esc() { printf '%s' "$1" | sed -e 's/ /%s/g' -e 's/[^A-Za-z0-9._@%-]/\\&/g'; }
 
-login() {
+login_once() {
   local E="${GMAIL_EMAIL:-}" P="${GMAIL_PASSWORD:-}"
   if [ -z "$E" ] || [ -z "$P" ]; then
     say "GMAIL_EMAIL / GMAIL_PASSWORD belum diisi di GitHub Secrets. Login dilewati."
@@ -262,6 +233,17 @@ login() {
       wait_tap "another$i" "(sign in another way|masuk dengan cara lain)" 3 || true
       sleep 6
       shot "04-anotherway"
+      continue
+    fi
+    if ! grep -qE "com.google.android.gms|com.android.settings|com.google.android.gsf" "$OUT/ui-flow$i.xml"; then
+      say "layar login tertutup, buka ulang (ronde $i)"
+      adb shell am start -a android.settings.ADD_ACCOUNT_SETTINGS --es account_types com.google >/dev/null 2>&1
+      sleep 8
+      wait_tap "googlere$i" "(^google$|google)" 8 || true
+      sleep 10
+      dump_ui "introre$i"
+      wait_tap "nextre$i" "(^next$|^berikutnya$)" 6 || true
+      sleep 8
       continue
     fi
     if grep -qiE "use email|gunakan email|email instead|another|other way" "$OUT/ui-flow$i.xml"; then
@@ -320,7 +302,6 @@ login() {
   dump_ui "akhir"
   publish
   adb shell dumpsys account > "$OUT/account.txt" 2>&1 || true
-  cat "$OUT/account.txt" >> "$LOG" 2>/dev/null || true
   if grep -q "boslilin321@gmail.com" "$OUT/account.txt"; then
     say "AKUN GOOGLE SUDAH MASUK"
   else
@@ -330,5 +311,20 @@ login() {
 }
 
 if [ "${1:-}" = "login" ]; then
-  login
+  :
+  for att in 1 2 3; do
+    say "=== percobaan login ke-$att ==="
+    login_once
+    adb shell dumpsys account > "$OUT/account.txt" 2>&1 || true
+    if grep -q "boslilin321@gmail.com" "$OUT/account.txt"; then
+      say "AKUN GOOGLE SUDAH MASUK (percobaan $att)"
+      publish
+      exit 0
+    fi
+    say "akun belum masuk, ulangi login dari awal (percobaan $att)"
+    sleep 10
+  done
+  say "GAGAL TOTAL: akun google belum masuk setelah 3 percobaan"
+  publish
+  exit 1
 fi
