@@ -26,11 +26,11 @@ try: root = ET.parse(path).getroot()
 except Exception: sys.exit(0)
 r = re.compile(pat, re.I)
 for n in root.iter('node'):
-    t = (n.get('text') or '') + '|' + (n.get('content-desc') or '')
-    if r.search(t):
-        m = re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds',''))
-        if m:
-            x1,y1,x2,y2 = map(int, m.groups()); print((x1+x2)//2, (y1+y2)//2); sys.exit(0)
+    for t in ((n.get('text') or ''), (n.get('content-desc') or '')):
+        if t and r.search(t):
+            m = re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds',''))
+            if m:
+                x1,y1,x2,y2 = map(int, m.groups()); print((x1+x2)//2, (y1+y2)//2); sys.exit(0)
 PY
 }
 
