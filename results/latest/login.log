@@ -2,28 +2,29 @@
 [login] buka Settings > Add account > Google
 [login] tap [google] '(^google$|google)' di 284 871
 [login] layar perkenalan, tekan NEXT
-[login] tap [next0] '(^next$|^berikutnya$)' di 904 2175
-[login] cari opsi pakai email
-[login] TIDAK KETEMU [useemail] '(use email|gunakan email|use your email|email instead)'
-[login] kolom [email] belum ada (percobaan 1)
-[login] kolom [email] belum ada (percobaan 2)
-[login] kolom [email] belum ada (percobaan 3)
-[login] kolom [email] belum ada (percobaan 4)
-[login] kolom [email] belum ada (percobaan 5)
-[login] kolom [email] belum ada (percobaan 6)
-[login] kolom [email] belum ada (percobaan 7)
-[login] kolom [email] belum ada (percobaan 8)
-[login] kolom [email] belum ada (percobaan 9)
-[login] kolom [email] belum ada (percobaan 10)
-[login] kolom [email] belum ada (percobaan 11)
-[login] kolom [email] belum ada (percobaan 12)
-[login] kolom [email] belum ada (percobaan 13)
-[login] kolom [email] belum ada (percobaan 14)
-[login] kolom [email] belum ada (percobaan 15)
-[login] kolom [email] belum ada (percobaan 16)
-[login] kolom [email] belum ada (percobaan 17)
-[login] kolom [email] belum ada (percobaan 18)
-[login] kolom [email] belum ada (percobaan 19)
-[login] kolom [email] belum ada (percobaan 20)
-[login] GAGAL: kolom [email] tidak muncul
+[login] tap [next0] '(^next$|^berikutnya$)' di 905 2155
+[login] kolom isian sudah muncul (ronde 1)
+[login] ketik [email] di 540 938 (percobaan 1)
+[login] TIDAK KETEMU [next1] '(^next$|^berikutnya$|next)'
+[login] kolom [pass] belum ada (percobaan 1)
+[login] kolom [pass] belum ada (percobaan 2)
+[login] kolom [pass] belum ada (percobaan 3)
+[login] kolom [pass] belum ada (percobaan 4)
+[login] kolom [pass] belum ada (percobaan 5)
+[login] kolom [pass] belum ada (percobaan 6)
+[login] kolom [pass] belum ada (percobaan 7)
+[login] kolom [pass] belum ada (percobaan 8)
+[login] kolom [pass] belum ada (percobaan 9)
+[login] kolom [pass] belum ada (percobaan 10)
+[login] kolom [pass] belum ada (percobaan 11)
+[login] kolom [pass] belum ada (percobaan 12)
+[login] kolom [pass] belum ada (percobaan 13)
+[login] kolom [pass] belum ada (percobaan 14)
+[login] kolom [pass] belum ada (percobaan 15)
+[login] kolom [pass] belum ada (percobaan 16)
+[login] kolom [pass] belum ada (percobaan 17)
+[login] kolom [pass] belum ada (percobaan 18)
+[login] kolom [pass] belum ada (percobaan 19)
+[login] kolom [pass] belum ada (percobaan 20)
+[login] GAGAL: kolom [pass] tidak muncul
 [login] EXIT kode=1
