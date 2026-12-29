@@ -1,0 +1,57 @@
+name: Test Login Play Store 2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  login:
+    name: Test login Play Store
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo chmod 666 /dev/kvm
+
+      - name: Emulator + login Play Store
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GMAIL_EMAIL: ${{ secrets.GMAIL_EMAIL }}
+          GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
+          OUT: out
+        with:
+          api-level: 35
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          emulator-options: >-
+            -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect
+            -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            set -x
+            mkdir -p out
+            adb shell settings put global window_animation_scale 0
+            sleep 40
+            bash .github/scripts/playstore-login.sh login || true
+            adb shell dumpsys account | head -40 || true
+            adb logcat -d > out/logcat.txt || true
+            ls -lh out
+
+      - name: Upload hasil
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-login
+          path: |
+            out/*.png
+            out/*.xml
+            out/login.log
+            out/logcat.txt
+          if-no-files-found: ignore
