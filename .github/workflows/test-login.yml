@@ -38,6 +38,14 @@ jobs:
             set -x
             mkdir -p out
             adb shell settings put global window_animation_scale 0
+            adb reboot || true
+            adb wait-for-device
+            for i in $(seq 1 60); do
+              b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+              [ "$b" = "1" ] && break
+              sleep 5
+            done
+            sleep 30
             bash .github/scripts/playstore-login.sh login || true
             adb shell dumpsys account | head -40 || true
             adb logcat -d > out/logcat.txt || true
