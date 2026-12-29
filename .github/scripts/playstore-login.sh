@@ -60,6 +60,46 @@ for n in root.iter('node'):
 PY
 }
 
+# tap khusus tombol (class Button), pilih yang paling bawah
+find_button_xy() {
+  python3 - "$1" "$2" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+pat, path = sys.argv[1], sys.argv[2]
+try: root = ET.parse(path).getroot()
+except Exception: sys.exit(0)
+r = re.compile(pat, re.I)
+hits = []
+for n in root.iter('node'):
+    if 'Button' not in (n.get('class') or ''):
+        continue
+    for t in ((n.get('text') or ''), (n.get('content-desc') or '')):
+        if t and r.search(t):
+            m = re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds',''))
+            if m:
+                x1,y1,x2,y2 = map(int, m.groups()); hits.append(((x1+x2)//2, (y1+y2)//2))
+            break
+if hits:
+    print(*max(hits, key=lambda p: p[1]))
+PY
+}
+
+tap_button() {
+  local name="$1" pat="$2" tries="${3:-8}" i xy
+  for ((i=1; i<=tries; i++)); do
+    dump_ui "$name"
+    xy=$(find_button_xy "$OUT/ui-$name.xml" "$pat")
+    if [ -n "$xy" ]; then
+      say "tap tombol [$name] di $xy"
+      adb shell input tap $xy
+      sleep 4
+      return 0
+    fi
+    sleep 4
+  done
+  say "TIDAK KETEMU tombol [$name] $pat"
+  return 1
+}
+
 dismiss_popups() {
   local i xy
   for ((i=1; i<=4; i++)); do
@@ -200,7 +240,7 @@ login() {
   wait_tap "next2" "(^next$|^berikutnya$|sign in|masuk)" 10 || adb shell input keyevent 66
   sleep 5
   local vi
-  for ((vi=1; vi<=12; vi++)); do
+  for ((vi=1; vi<=24; vi++)); do
     shot "06-setelah-pass-$vi"
     dump_ui "verify$vi"
     publish
@@ -208,14 +248,20 @@ login() {
   done
   dismiss_popups
 
-  wait_tap "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju|more|lainnya)" 10 || say "tidak ada tombol persetujuan"
+  tap_button "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju)" 10 || say "tidak ada tombol persetujuan"
   sleep 8
-  wait_tap "agree2" "(i agree|saya setuju|accept|terima|setuju)" 6 || true
+  tap_button "agree2" "(i agree|saya setuju|accept|terima|setuju|got it|ok)" 6 || true
   sleep 10
   dismiss_popups
   shot "07-akhir"
   dump_ui "akhir"
-  adb shell dumpsys account | grep -i -m10 "google" || say "belum ada akun google di perangkat"
+  publish
+  adb shell dumpsys account > "$OUT/account.txt" 2>&1 || true
+  if grep -q "boslilin321@gmail.com" "$OUT/account.txt"; then
+    say "AKUN GOOGLE SUDAH MASUK"
+  else
+    say "belum ada akun google di perangkat"
+  fi
   say "SELESAI percobaan login"
 }
 
