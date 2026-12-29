@@ -10,3 +10,7 @@
 [login] tap [next1] '(^next$|^berikutnya$|next)' di 904 1408
 [login] ketik [pass] di 540 811 (percobaan 1)
 [login] tap [next2] '(^next$|^berikutnya$|sign in|masuk)' di 904 1408
+[login] tap [agree] '(i agree|saya setuju|accept|terima|allow|izinkan|setuju|more|lainnya)' di 515 727
+[login] tap [agree2] '(i agree|saya setuju|accept|terima|setuju)' di 515 727
+[login] SELESAI percobaan login
+[login] EXIT kode=0
