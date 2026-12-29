@@ -94,7 +94,14 @@ wait_edit_type() {
       adb shell input tap $xy
       sleep 2
       adb shell input text "$(esc "$val")"
-      sleep 3
+      sleep 2
+      # pancing event input di halaman web, supaya nilainya terbaca
+      adb shell input keyevent 67
+      sleep 1
+      adb shell input text "$(esc "${val: -1}")"
+      sleep 2
+      adb shell input keyevent 111
+      sleep 2
       shot "isi-$name"
       return 0
     fi
