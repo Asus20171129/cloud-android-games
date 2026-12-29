@@ -31,6 +31,13 @@ jobs:
           curl -L --retry 2 -o sweetie_fluffy_star.xapk "https://d.apkpure.net/b/XAPK/com.sweetie.fluffy.star?version=latest" || true
           ls -lh *.xapk
 
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo chmod 666 /dev/kvm
+
       - name: Run emulator + 7 games
         uses: reactivecircus/android-emulator-runner@v2
         env:
