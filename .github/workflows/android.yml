@@ -19,6 +19,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Download XAPKs (APKPure)
+        run: |
+          set +e
+          curl -L --retry 2 -o animals.xapk "https://d.apkpure.net/b/XAPK/com.animals.star.tap?version=latest"
+          curl -L --retry 2 -o fresh_veggie_pop.xapk "https://d.apkpure.net/b/XAPK/com.fresh.veggie.pop?version=latest"
+          curl -L --retry 2 -o berry_blast_pop.xapk "https://d.apkpure.net/b/XAPK/com.berrypop.blast.star?version=latest"
+          curl -L --retry 2 -o cafe_treat_burst.xapk "https://d.apkpure.net/b/XAPK/com.cafe.treat.burst?version=latest"
+          curl -L --retry 2 -o summer_blast.xapk "https://d.apkpure.net/b/XAPK/com.summer.blast.games?version=latest"
+          curl -L --retry 2 -o star_vanisher.xapk "https://d.apkpure.net/b/XAPK/com.stellarapps.star.vanisher?version=latest"
+          if [ ! -s sweetie_fluffy_star.xapk ]; then
+            curl -L --retry 2 -o sweetie_fluffy_star.xapk "https://d.apkpure.net/b/XAPK/com.sweetie.fluffy.star?version=latest"
+          fi
+          ls -lh *.xapk
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
