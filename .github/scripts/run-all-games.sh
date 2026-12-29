@@ -31,6 +31,9 @@ install_apk() {
     mapfile -t APKS < <(find xapk_tmp -name '*.apk' | sort)
     if [ "${#APKS[@]}" -gt 0 ]; then
       adb install-multiple -r -g "${APKS[@]}" || adb install -r -g xapk_tmp/*.apk || true
+    else
+      # bisa jadi filenya APK biasa, bukan zip xapk
+      adb install -r -g "$xapk" || true
     fi
   else
     echo "SKIP: $xapk tidak ada"
