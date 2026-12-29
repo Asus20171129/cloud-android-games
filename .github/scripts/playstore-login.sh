@@ -13,6 +13,19 @@ trap 'echo "[login] EXIT kode=$?" | tee -a "$LOG"' EXIT
 
 shot() { adb exec-out screencap -p > "$OUT/login-$1.png" 2>/dev/null || true; }
 
+# kirim layar terbaru ke repo supaya bisa dilihat langsung (untuk kode verifikasi)
+publish() {
+  mkdir -p results/latest 2>/dev/null || return 0
+  cp "$OUT"/login-*.png results/latest/ 2>/dev/null || true
+  cp "$OUT"/*.xml results/latest/ 2>/dev/null || true
+  cp "$OUT"/login.log results/latest/ 2>/dev/null || true
+  git config user.name "tes-login-bot" >/dev/null 2>&1
+  git config user.email "tes-login@example.com" >/dev/null 2>&1
+  git add results/latest >/dev/null 2>&1 || return 0
+  git commit -q -m "live layar login" >/dev/null 2>&1 || return 0
+  git push -q >/dev/null 2>&1 || true
+}
+
 dump_ui() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
   adb shell cat /sdcard/ui.xml > "$OUT/ui-$1.xml" 2>/dev/null || true
@@ -185,9 +198,15 @@ login() {
   wait_edit_type "pass" "$P" || return 1
   sleep 3
   wait_tap "next2" "(^next$|^berikutnya$|sign in|masuk)" 10 || adb shell input keyevent 66
-  sleep 15
+  sleep 5
+  local vi
+  for ((vi=1; vi<=12; vi++)); do
+    shot "06-setelah-pass-$vi"
+    dump_ui "verify$vi"
+    publish
+    sleep 5
+  done
   dismiss_popups
-  shot "06-setelah-pass"
 
   wait_tap "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju|more|lainnya)" 10 || say "tidak ada tombol persetujuan"
   sleep 8
