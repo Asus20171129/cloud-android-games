@@ -86,7 +86,7 @@ tap_button() {
   local name="$1" pat="$2" tries="${3:-8}" i xy
   for ((i=1; i<=tries; i++)); do
     dump_ui "$name"
-    xy=$(find_button_xy "$OUT/ui-$name.xml" "$pat")
+    xy=$(find_button_xy "$pat" "$OUT/ui-$name.xml")
     if [ -n "$xy" ]; then
       say "tap tombol [$name] di $xy"
       adb shell input tap $xy
@@ -293,9 +293,9 @@ login_once() {
   done
   dismiss_popups
 
-  tap_button "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju)" 10 || say "tidak ada tombol persetujuan"
+  tap_button "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju)" 6 || { say "coba tap posisi tombol setuju"; adb shell input tap 886 1460; sleep 5; }
   sleep 8
-  tap_button "agree2" "(i agree|saya setuju|accept|terima|setuju|got it|ok)" 6 || true
+  tap_button "agree2" "(i agree|saya setuju|accept|terima|setuju|got it|ok)" 4 || true
   sleep 10
   dismiss_popups
   shot "07-akhir"
