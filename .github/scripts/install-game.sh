@@ -74,18 +74,38 @@ shot "03-setelah-popup"
 if tap_text "install" "(^install$|^instal$|^pasang$)" 10; then
   sleep 25
   shot "04-setelah-install"
-  say "tunggu unduhan selesai"
-  sleep 90
-  shot "05-setelah-tunggu"
 fi
+
+say "tunggu unduhan selesai (maks 5 menit)"
+for ((w = 1; w <= 30; w++)); do
+  if adb shell pm path "$PKG" 2>/dev/null | grep -q package; then
+    say "paket sudah ada (ronde $w)"
+    break
+  fi
+  sleep 10
+done
+sleep 15
+shot "05-setelah-tunggu"
 
 if adb shell pm path "$PKG" | grep -q package; then
   say "TERINSTALL: $PKG"
   adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 30
-  shot "06-game-buka"
-  dump "game-buka"
-  say "game dibuka, cek screenshot"
+  for ((g = 1; g <= 5; g++)); do
+    sleep 15
+    shot "06-game-$g"
+    dump "game-$g"
+    say "game ronde $g, teks layar:"
+    python3 - "$OUT/game-$g.xml" <<'PY2' || true
+import sys, re
+try:
+    xml = open(sys.argv[1], encoding='utf-8', errors='ignore').read()
+except Exception:
+    sys.exit(0)
+ts = [re.sub(r'\s+', ' ', m.group(1)).strip() for m in re.finditer(r'text="([^"]+)"', xml)]
+print(' | '.join([t for t in ts if t][:25]))
+PY2
+  done
+  say "cek screenshot 06-game-*.png: game kebuka? iklan muncul?"
 else
   say "BELUM TERINSTALL, cek screenshot play store"
   shot "06-gagal-install"
