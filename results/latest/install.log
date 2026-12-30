@@ -1,2 +1,32 @@
-[install] AKUN GOOGLE BELUM ADA
-[game] AKUN BELUM MASUK, lewati cek game
+[install] AKUN GOOGLE SUDAH MASUK
+[install] buka halaman Animals Star Tap di Play Store
+[install] TIDAK KETEMU [setuju] (accept|i agree|got it|ok|not now|no thanks|skip|sign in)
+[install] tap [install] di 540 1688
+[install] tunggu unduhan selesai (maks 5 menit)
+[install] paket sudah ada (ronde 1)
+[install] TERINSTALL: com.animals.star.tap
+[install] game ronde 1, teks layar:
+Viewing full screen | To exit, swipe down from the top of your screen | Got it
+[install] game ronde 2, teks layar:
+Viewing full screen | To exit, swipe down from the top of your screen | Got it
+[install] game ronde 3, teks layar:
+Viewing full screen | To exit, swipe down from the top of your screen | Got it
+[install] game ronde 4, teks layar:
+Viewing full screen | To exit, swipe down from the top of your screen | Got it
+[install] game ronde 5, teks layar:
+Viewing full screen | To exit, swipe down from the top of your screen | Got it
+[install] cek screenshot 06-game-*.png: game kebuka? iklan muncul?
+[install] SELESAI install
+[game] buka game
+[game] tutup dialog sistem (layar penuh / izin notifikasi)
+[game] tap [allow1] di 540 1287
+[game] cek layar game
+[game] layar 1: Animals Star Tap | North Dhaka Studio, LTD. | Contains ads | Uninstall | Play | Play on PC with Google Play Games. Get an email and a link in Chrome on your PC to get started. | Get link | You might also like | Community posts | Share gaming tips and ask questions
+[game] layar 2: Animals Star Tap | North Dhaka Studio, LTD. | Contains ads | Uninstall | Play | Play on PC with Google Play Games. Get an email and a link in Chrome on your PC to get started. | Get link | You might also like | Community posts | Share gaming tips and ask questions
+[game] layar 3: Animals Star Tap | North Dhaka Studio, LTD. | Contains ads | Uninstall | Play | Play on PC with Google Play Games. Get an email and a link in Chrome on your PC to get started. | Get link | You might also like | Community posts | Share gaming tips and ask questions
+[game] layar 4: Animals Star Tap | North Dhaka Studio, LTD. | Contains ads | Uninstall | Play | Play on PC with Google Play Games. Get an email and a link in Chrome on your PC to get started. | Get link | You might also like | Community posts | Share gaming tips and ask questions
+[game] layar 5: Animals Star Tap | North Dhaka Studio, LTD. | Contains ads | Uninstall | Play | Play on PC with Google Play Games. Get an email and a link in Chrome on your PC to get started. | Get link | You might also like | Community posts | Share gaming tips and ask questions
+[game] layar 6: Animals Star Tap | North Dhaka Studio, LTD. | Contains ads | Uninstall | Play | Play on PC with Google Play Games. Get an email and a link in Chrome on your PC to get started. | Get link | You might also like | Community posts | Share gaming tips and ask questions
+[game] cari kata iklan/hadiah di layar terakhir
+[game] TIDAK ADA kata iklan/hadiah di layar
+[game] SELESAI cek game
