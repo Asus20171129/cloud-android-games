@@ -13,3 +13,6 @@
 [login] ketik [pass] di 540 811 (ronde 1 percobaan 1)
 [login] isi [pass] cocok
 [login] TIDAK KETEMU [next2] '(^next$|^berikutnya$|sign in|masuk)'
+[login] teks setuju sudah sampai bawah (ronde 1)
+[login] layar persetujuan sudah lewat (ronde 1)
+[login] TIDAK KETEMU tombol [agree2] (i agree|saya setuju|accept|terima|setuju|got it|ok)
