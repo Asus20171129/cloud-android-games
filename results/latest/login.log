@@ -31,3 +31,12 @@
 [login] layar belum pindah, coba tahan dan tekan enter
 [login] layar setuju tidak mau pindah setelah 6 ronde
 [login] tap tombol [agree2] di 886 1459
+[login] belum ada akun google di perangkat
+[login] SELESAI percobaan login
+[login] akun belum masuk, ulangi login dari awal (percobaan 1)
+[login] === percobaan login ke-2 ===
+[login] mulai login akun Google sebagai boslilin321@gmail.com
+[login] buka Settings > Add account > Google
+[login] tap [google] '(^google$|google)' di 284 871
+[login] layar perkenalan, tekan NEXT
+[login] tap [next0] '(^next$|^berikutnya$)' di 904 2175
