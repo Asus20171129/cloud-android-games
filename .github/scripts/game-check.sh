@@ -1,5 +1,5 @@
 #!/bin/bash
-# Buka game, tutup dialog sistem yang menghalangi, lalu ambil screenshot untuk cek iklan.
+# Buka game, tutup dialog sistem satu per satu, ambil screenshot + catat aplikasi yang tampil.
 set -u
 OUT="${OUT:-out}"
 mkdir -p "$OUT"
@@ -8,6 +8,7 @@ PKG="com.animals.star.tap"
 say() { echo "[game] $*"; }
 shot() { adb shell screencap -p /sdcard/_g.png >/dev/null 2>&1; adb pull /sdcard/_g.png "$OUT/$1.png" >/dev/null 2>&1; }
 dump() { adb shell uiautomator dump /sdcard/_gu.xml >/dev/null 2>&1; adb pull /sdcard/_gu.xml "$OUT/$1.xml" >/dev/null 2>&1; }
+top_app() { adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" | head -2 | tr -d '\r'; }
 
 find_xy() {
   local file="$1" pat="$2"
@@ -35,7 +36,7 @@ PY
 }
 
 tap_text() {
-  local name="$1" pat="$2" tries="${3:-4}" i xy
+  local name="$1" pat="$2" tries="${3:-1}" i xy
   for ((i = 1; i <= tries; i++)); do
     dump "ui-$name"
     xy=$(find_xy "$OUT/ui-$name.xml" "$pat")
@@ -67,31 +68,47 @@ if ! grep -q "boslilin321@gmail.com" "$OUT/account.txt"; then
   exit 0
 fi
 
-say "buka game"
-adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+adb logcat -c >/dev/null 2>&1 || true
+say "buka game (tanpa force-stop)"
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 25
+for ((t = 1; t <= 10; t++)); do
+  sleep 5
+  say "tunggu $t: $(top_app)"
+  if top_app | grep -q "$PKG"; then break; fi
+done
+shot "07-buka"
+dump "buka"
+say "layar awal: $(print_text "$OUT/buka.xml")"
 
-say "tutup dialog sistem (layar penuh / izin notifikasi)"
-for ((d = 1; d <= 8; d++)); do
+say "tutup dialog satu per satu"
+for ((d = 1; d <= 10; d++)); do
   dump "dialog$d"
   tapped=0
-  if tap_text "gotit$d" "^(got it|mengerti|ok)$" 1; then tapped=1; sleep 3; fi
-  if tap_text "allow$d" "^(allow|izinkan|don.t allow|jangan izinkan)$" 1; then tapped=1; sleep 3; fi
-  if tap_text "close$d" "^(not now|no thanks|skip|nanti|tidak sekarang)$" 1; then tapped=1; sleep 3; fi
+  if tap_text "gotit$d" "^(got it|mengerti|ok)$" 1; then tapped=1; fi
+  if [ "$tapped" = "0" ] && tap_text "allow$d" "^(allow|izinkan|don.t allow|jangan izinkan)$" 1; then tapped=1; fi
+  if [ "$tapped" = "0" ] && tap_text "close$d" "^(not now|no thanks|skip|nanti|tidak sekarang)$" 1; then tapped=1; fi
   [ "$tapped" = "1" ] || break
+  sleep 4
+  shot "08-popup-$d"
+  say "setelah popup $d, aplikasi depan: $(top_app)"
 done
 
-say "cek layar game"
+say "layar setelah popup: $(print_text "$OUT/ui-gotit$d.xml")"
+
 for ((s = 1; s <= 6; s++)); do
-  sleep 10
+  sleep 12
   shot "07-main-$s"
   dump "main-$s"
-  say "layar $s: $(print_text "$OUT/main-$s.xml")"
-  adb shell input tap 540 1200 >/dev/null 2>&1 || true
+  say "layar $s [$(top_app)]: $(print_text "$OUT/main-$s.xml")"
+  if top_app | grep -q "$PKG"; then
+    adb shell input tap 540 1200 >/dev/null 2>&1 || true
+  fi
 done
 
-say "cari kata iklan/hadiah di layar terakhir"
+adb logcat -d > "$OUT/game-logcat.log" 2>&1 || true
+say "cek logcat: $(grep -ciE "FATAL EXCEPTION|ANR in|am_crash|Force finishing" "$OUT/game-logcat.log") baris error"
+grep -iE "FATAL EXCEPTION|ANR in com.animals|Process: com.animals|am_crash|Force finishing" "$OUT/game-logcat.log" | tail -8
+
 if grep -qiE "watch|tonton|reward|hadiah|claim|klaim|iklan" "$OUT/main-6.xml" 2>/dev/null; then
   say "ADA kata iklan/hadiah di layar"
 else
