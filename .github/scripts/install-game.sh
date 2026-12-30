@@ -89,7 +89,9 @@ shot "05-setelah-tunggu"
 
 if adb shell pm path "$PKG" | grep -q package; then
   say "TERINSTALL: $PKG"
-  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  say "buka game dari tombol Open di Play Store"
+  tap_text "open" "^(open|buka|play|mainkan)$" 6 || true
+  sleep 10
   for ((g = 1; g <= 5; g++)); do
     sleep 15
     shot "06-game-$g"
