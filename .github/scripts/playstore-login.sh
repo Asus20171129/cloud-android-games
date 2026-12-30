@@ -12,7 +12,6 @@ trap 'echo "[login] EXIT kode=$?" | tee -a "$LOG"' EXIT
 
 shot() { adb exec-out screencap -p > "$OUT/login-$1.png" 2>/dev/null || true; }
 
-# kirim layar terbaru ke repo supaya bisa dilihat langsung (untuk kode verifikasi)
 publish() {
   mkdir -p results/latest 2>/dev/null || return 0
   cp "$OUT"/login-*.png results/latest/ 2>/dev/null || true
@@ -59,7 +58,6 @@ for n in root.iter('node'):
 PY
 }
 
-# tap khusus tombol (class Button), pilih yang paling bawah
 find_button_xy() {
   python3 - "$1" "$2" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -135,7 +133,6 @@ wait_tap() {
   return 1
 }
 
-# baca isi kotak teks dari dump
 edit_text() {
   python3 - "$1" <<'PY'
 import sys, xml.etree.ElementTree as ET
@@ -148,7 +145,6 @@ for n in root.iter('node'):
 PY
 }
 
-# isi kotak teks dan pastikan halaman membaca isinya
 type_field() {
   local name="$1" val="$2" rnd="$3" i xy got
   for ((i=1; i<=12; i++)); do
@@ -209,7 +205,6 @@ login_once() {
   dismiss_popups
   shot "02-setelah-google"
 
-  # layar "Sign in with ease": tekan NEXT untuk masuk ke isian
   dump_ui "intro"
   if grep -qiE "sign in with ease|sign in|masuk" "$OUT/ui-intro.xml"; then
     say "layar perkenalan, tekan NEXT"
@@ -220,7 +215,6 @@ login_once() {
     dump_ui "setelahnext"
   fi
 
-  # layar "No accounts found" / isian nomor HP: cari jalan ke login pakai email
   local i
   for ((i=1; i<=10; i++)); do
     dump_ui "flow$i"
@@ -256,7 +250,6 @@ login_once() {
   done
   shot "04-sebelum-email"
 
-  # isi email sampai halaman benar-benar menerimanya
   local ea ok
   ok=0
   for ((ea=1; ea<=4; ea++)); do
@@ -284,17 +277,47 @@ login_once() {
   sleep 3
   wait_tap "next2" "(^next$|^berikutnya$|sign in|masuk)" 10 || adb shell input keyevent 66
   sleep 5
+
   local vi
-  for ((vi=1; vi<=24; vi++)); do
+  for ((vi=1; vi<=30; vi++)); do
     shot "06-setelah-pass-$vi"
     dump_ui "verify$vi"
     publish
+    if grep -qi "i agree\|saya setuju" "$OUT/ui-verify$vi.xml"; then
+      say "layar persetujuan sudah muncul (ronde $vi)"
+      break
+    fi
     sleep 5
   done
   dismiss_popups
 
-  tap_button "agree" "(i agree|saya setuju|accept|terima|allow|izinkan|setuju)" 6 || { say "coba tap posisi tombol setuju"; adb shell input tap 886 1460; sleep 5; }
-  sleep 8
+  local ag xy agreed
+  agreed=0
+  for ((ag=1; ag<=6; ag++)); do
+    dismiss_popups
+    dump_ui "agree$ag"
+    if ! grep -qi "i agree\|saya setuju" "$OUT/ui-agree$ag.xml"; then
+      say "layar persetujuan sudah lewat (ronde $ag)"
+      agreed=1
+      break
+    fi
+    xy=$(find_button_xy "(i agree|saya setuju|accept|terima|setuju)" "$OUT/ui-agree$ag.xml")
+    [ -n "$xy" ] || xy="886 1459"
+    say "tap setuju di $xy (ronde $ag)"
+    adb shell input tap $xy
+    sleep 5
+    dump_ui "agreecek$ag"
+    if grep -qi "i agree\|saya setuju" "$OUT/ui-agreecek$ag.xml"; then
+      say "layar belum pindah, coba tahan dan tekan enter"
+      adb shell input swipe $xy $xy 300
+      sleep 4
+      adb shell input keyevent 66
+      sleep 3
+    fi
+    sleep 3
+  done
+  [ "$agreed" = "1" ] || say "layar setuju tidak mau pindah setelah 6 ronde"
+  sleep 6
   tap_button "agree2" "(i agree|saya setuju|accept|terima|setuju|got it|ok)" 4 || true
   sleep 10
   dismiss_popups
