@@ -43,7 +43,7 @@ jobs:
             adb shell settings put global window_animation_scale 0
             sleep 40
             bash .github/scripts/playstore-login.sh login || true
-            bash .github/scripts/install-game.sh || true
+            bash .github/scripts/install-game.sh 2>&1 | tee out/install.log || true
             adb shell dumpsys account | head -40 || true
             adb logcat -d > out/logcat.txt || true
             ls -lh out
