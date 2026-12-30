@@ -98,6 +98,18 @@ done
 
 say "layar setelah popup: $(print_text "$OUT/ui-gotit$d.xml")"
 
+say "lewati persetujuan dan tutorial"
+for ((k = 1; k <= 10; k++)); do
+  dump "step$k"
+  tapped=0
+  if tap_text "continue$k" "^(continue|continuar|aceitar|agree|concordo|i agree)$" 1; then tapped=1; fi
+  if [ "$tapped" = "0" ]; then adb shell input tap 540 1200 >/dev/null 2>&1 || true; fi
+  sleep 6
+  shot "09-step-$k"
+  dump "step-$k"
+  say "langkah $k [$(top_app)]: $(print_text "$OUT/step-$k.xml")"
+done
+
 for ((s = 1; s <= 6; s++)); do
   sleep 12
   shot "07-main-$s"
