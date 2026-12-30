@@ -4,7 +4,7 @@ OUT=${OUT:-out}
 mkdir -p "$OUT"
 shot(){ adb exec-out screencap -p > "$OUT/$1" 2>/dev/null; }
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > "$OUT/$1" 2>/dev/null; }
-find_xy(){ python3 - "$1" "$2" <<'PY'
+find_xy(){ python3 - "$OUT/$1" "$2" <<'PY'
 import re,sys
 xml=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
 pat=re.compile(sys.argv[2],re.I)
@@ -20,16 +20,16 @@ for m in re.finditer(r'<node[^>]*>',xml):
             print(x,y); sys.exit(0)
 PY
 }
-texts(){ grep -o 'text="[^"]\+"' "$1" 2>/dev/null | sed 's/text=//' | sort -u | head -40; }
+texts(){ grep -o 'text="[^"]\+"' "$OUT/$1" 2>/dev/null | sed 's/text=//' | sort -u | head -40; }
 
 echo "=== email-verify mulai ==="
-dump e-00.xml; shot e-00.png
+dump e-00.xml; shot e-00.png; echo "--- layar awal ---"; texts e-00.xml
 xy=$(find_xy e-00.xml 'try another way|cara lain|other way')
-[ -z "$xy" ] && { echo "TIDAK KETEMU try another way"; texts e-00.xml; exit 0; }
+if [ -z "$xy" ]; then echo "TIDAK KETEMU try another way"; exit 0; fi
 adb shell input tap $xy; sleep 6
 dump e-01.xml; shot e-01.png; echo "--- pilihan ---"; texts e-01.xml
 xy=$(find_xy e-01.xml 'get a verification code at')
-[ -z "$xy" ] && { echo "TIDAK KETEMU pilihan email"; exit 0; }
+if [ -z "$xy" ]; then echo "TIDAK KETEMU pilihan email"; exit 0; fi
 adb shell input tap $xy; sleep 10
 dump e-02.xml; shot e-02.png; echo "--- layar kode email ---"; texts e-02.xml
 
@@ -39,11 +39,11 @@ for i in $(seq 1 90); do
   if [ -n "$c" ]; then
     echo "kode dari repo: $c"
     adb shell input text "$c"; sleep 3
-    dump e-03.xml; shot e-03.png
+    dump e-03.xml; shot e-03.png; texts e-03.xml
     xy=$(find_xy e-03.xml '^next$|^berikutnya$|^verify$|^verifikasi$|^i agree$|^saya setuju$|^accept$|^terima$')
     if [ -n "$xy" ]; then echo "tap next di $xy"; adb shell input tap $xy; sleep 20; fi
     dump e-akhir.xml; shot e-akhir.png; echo "--- layar akhir ---"; texts e-akhir.xml
-    adb shell dumpsys account | head -30
+    adb shell dumpsys account | head -20
     exit 0
   fi
   sleep 10
