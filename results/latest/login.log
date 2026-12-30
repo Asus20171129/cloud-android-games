@@ -3,21 +3,25 @@
 [login] buka Settings > Add account > Google
 [login] tap [google] '(^google$|google)' di 284 871
 [login] layar perkenalan, tekan NEXT
-[login] tap [next0] '(^next$|^berikutnya$)' di 904 2175
-[login] tap SIGN IN ANOTHER WAY (ronde 1)
-[login] tap [another1] '(sign in another way|masuk dengan cara lain)' di 771 2175
-[login] kolom isian sudah muncul (ronde 2)
-[login] ketik [email] di 540 939 (ronde 1 percobaan 1)
+[login] tap [next0] '(^next$|^berikutnya$)' di 905 2155
+[login] kolom isian sudah muncul (ronde 1)
+[login] ketik [email] di 540 938 (ronde 1 percobaan 1)
 [login] isi [email] cocok
-[login] tap [next1] '(^next$|^berikutnya$|next)' di 904 1408
+[login] tap [next1] '(^next$|^berikutnya$|next)' di 905 1388
 [login] ketik [pass] di 540 811 (ronde 1 percobaan 1)
-[login] isi [pass] cocok
-[login] TIDAK KETEMU [next2] '(^next$|^berikutnya$|sign in|masuk)'
-[login] teks setuju sudah sampai bawah (ronde 1)
-[login] layar persetujuan sudah lewat (ronde 1)
-[login] TIDAK KETEMU tombol [agree2] (i agree|saya setuju|accept|terima|setuju|got it|ok)
-[login] belum ada akun google di perangkat
-[login] SELESAI percobaan login
+[login] isi [pass] masih beda: '', ulangi
+[login] kolom [pass] belum ada (percobaan 2)
+[login] kolom [pass] belum ada (percobaan 3)
+[login] kolom [pass] belum ada (percobaan 4)
+[login] kolom [pass] belum ada (percobaan 5)
+[login] kolom [pass] belum ada (percobaan 6)
+[login] kolom [pass] belum ada (percobaan 7)
+[login] kolom [pass] belum ada (percobaan 8)
+[login] kolom [pass] belum ada (percobaan 9)
+[login] kolom [pass] belum ada (percobaan 10)
+[login] kolom [pass] belum ada (percobaan 11)
+[login] kolom [pass] belum ada (percobaan 12)
+[login] GAGAL: kolom [pass] tidak siap
 [login] akun belum masuk, ulangi login dari awal (percobaan 1)
 [login] === percobaan login ke-2 ===
 [login] mulai login akun Google sebagai boslilin321@gmail.com
@@ -35,7 +39,3 @@
 [login] isi [pass] cocok
 [login] tap [next2] '(^next$|^berikutnya$|sign in|masuk)' di 904 1408
 [login] menunggu angka verifikasi ditap (ronde 1)
-[login] menunggu angka verifikasi ditap (ronde 4)
-[login] menunggu angka verifikasi ditap (ronde 7)
-[login] menunggu angka verifikasi ditap (ronde 10)
-[login] menunggu angka verifikasi ditap (ronde 13)
