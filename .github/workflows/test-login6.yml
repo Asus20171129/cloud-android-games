@@ -1,0 +1,75 @@
+name: Test Login Play Store 6 (kode email)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  email:
+    name: Login pakai kode email
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo chmod 666 /dev/kvm
+
+      - name: Emulator + login kode email
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GMAIL_EMAIL: ${{ secrets.GMAIL_EMAIL }}
+          GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
+          OUT: out
+        with:
+          api-level: 35
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          emulator-options: >-
+            -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect
+            -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            set -x
+            mkdir -p out
+            adb shell settings put global window_animation_scale 0
+            sleep 40
+            sed -i 's/vi<=48/vi<=8/' .github/scripts/playstore-login.sh
+            bash .github/scripts/playstore-login.sh login > out/login.log 2>&1 || true
+            tail -5 out/login.log
+            bash email-verify.sh 2>&1 | tee out/email.log || true
+            adb shell dumpsys account > out/account.txt 2>&1 || true
+            head -30 out/account.txt
+            ls -lh out
+
+      - name: Simpan hasil
+        if: always()
+        run: |
+          mkdir -p results/email
+          rm -rf results/email
+          mkdir -p results/email
+          cp out/*.png results/email/ 2>/dev/null || true
+          cp out/*.xml results/email/ 2>/dev/null || true
+          cp out/*.log results/email/ 2>/dev/null || true
+          cp out/account.txt results/email/ 2>/dev/null || true
+          git config user.name "tes-login-bot"
+          git config user.email "tes-login@example.com"
+          git add results/email
+          git commit -m "Hasil login kode email" || true
+          git push || true
+
+      - name: Upload hasil
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-login6
+          path: out/*
+          if-no-files-found: ignore
