@@ -69,8 +69,11 @@ if ! grep -q "boslilin321@gmail.com" "$OUT/account.txt"; then
 fi
 
 adb logcat -c >/dev/null 2>&1 || true
-say "buka game (tanpa force-stop)"
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+say "buka halaman Play Store lalu tap tombol Play"
+adb shell am start -a android.intent.action.VIEW -d "market://details?id=$PKG" >/dev/null 2>&1
+sleep 10
+shot "07-playstore"
+tap_text "playbtn" "^(play|buka|open|mainkan)$" 5 || true
 for ((t = 1; t <= 10; t++)); do
   sleep 5
   say "tunggu $t: $(top_app)"
