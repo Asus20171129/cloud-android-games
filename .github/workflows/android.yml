@@ -2,8 +2,6 @@ name: 20 Android - 7 Game per Device
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 1 * * *"
 
 jobs:
   phones:
