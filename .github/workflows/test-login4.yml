@@ -32,6 +32,7 @@ jobs:
         env:
           GMAIL_EMAIL: ${{ secrets.GMAIL_EMAIL }}
           GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
+          ID_PROXY: ${{ env.ID_PROXY }}
           OUT: out
         with:
           api-level: 35
@@ -42,19 +43,18 @@ jobs:
           emulator-options: >-
             -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect
             -noaudio -no-boot-anim -camera-back none -camera-front none
-            ${{ env.ID_PROXY != '' && format('-http-proxy {0}', env.ID_PROXY) || '' }}
           disable-animations: true
           script: |
             set -x
             mkdir -p out
             adb shell settings put global window_animation_scale 0
             sleep 40
-            adb shell am start -a android.intent.action.VIEW -d "http://ip-api.com/json" >/dev/null 2>&1 || true
-            sleep 20
-            adb shell screencap -p /sdcard/ip.png; adb pull /sdcard/ip.png out/00-ip.png || true
-            adb shell uiautomator dump /sdcard/ip.xml; adb pull /sdcard/ip.xml out/00-ip.xml || true
-            adb shell input keyevent 3
             bash .github/scripts/playstore-login.sh login || true
+            if [ -n "${ID_PROXY:-}" ]; then
+              adb shell settings put global http_proxy "$ID_PROXY" || true
+              echo "proxy Indonesia dipasang di emulator: $ID_PROXY"
+              sleep 8
+            fi
             bash .github/scripts/install-game.sh 2>&1 | tee out/install.log || true
             bash .github/scripts/game-check.sh 2>&1 | tee -a out/install.log || true
             adb shell dumpsys account | head -40 || true
