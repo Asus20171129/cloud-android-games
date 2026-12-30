@@ -279,16 +279,24 @@ login_once() {
   sleep 5
 
   local vi
-  for ((vi=1; vi<=30; vi++)); do
+  for ((vi=1; vi<=48; vi++)); do
     shot "06-setelah-pass-$vi"
     dump_ui "verify$vi"
-    publish
+    if [ $((vi % 3)) = 0 ]; then publish; fi
     if grep -qi "i agree\|saya setuju" "$OUT/ui-verify$vi.xml"; then
       say "layar persetujuan sudah muncul (ronde $vi)"
       break
     fi
-    sleep 5
+    if grep -qi "too many attempts\|terlalu banyak percobaan" "$OUT/ui-verify$vi.xml"; then
+      say "kena blokir too many attempts (ronde $vi)"
+      break
+    fi
+    if grep -qi "verify it.s you\|pastikan ini anda\|check your phone" "$OUT/ui-verify$vi.xml"; then
+      [ $((vi % 3)) = 1 ] && say "menunggu angka verifikasi ditap (ronde $vi)"
+    fi
+    sleep 6
   done
+  publish
   dismiss_popups
 
   # tutup keyboard kalau masih muncul di layar persetujuan
@@ -354,7 +362,7 @@ login_once() {
 
 if [ "${1:-}" = "login" ]; then
   :
-  for att in 1 2 3; do
+  for att in 1 2; do
     say "=== percobaan login ke-$att ==="
     login_once
     adb shell dumpsys account > "$OUT/account.txt" 2>&1 || true
@@ -366,7 +374,7 @@ if [ "${1:-}" = "login" ]; then
     say "akun belum masuk, ulangi login dari awal (percobaan $att)"
     sleep 10
   done
-  say "GAGAL TOTAL: akun google belum masuk setelah 3 percobaan"
+  say "GAGAL TOTAL: akun google belum masuk setelah 2 percobaan"
   publish
   exit 1
 fi
