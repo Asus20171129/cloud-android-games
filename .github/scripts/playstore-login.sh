@@ -291,6 +291,25 @@ login_once() {
   done
   dismiss_popups
 
+  # tutup keyboard kalau masih muncul di layar persetujuan
+  if adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true"; then
+    say "tutup keyboard dulu"
+    adb shell input keyevent 4
+    sleep 2
+  fi
+  # tombol I agree baru aktif setelah teks digulir sampai bawah
+  local sc
+  for ((sc=1; sc<=8; sc++)); do
+    dump_ui "scroll$sc"
+    if ! grep -qi "scroll down\|gulir ke bawah" "$OUT/ui-scroll$sc.xml"; then
+      say "teks setuju sudah sampai bawah (ronde $sc)"
+      break
+    fi
+    say "gulir teks setuju (ronde $sc)"
+    adb shell input swipe 540 1150 540 650 300
+    sleep 2
+  done
+
   local ag xy agreed
   agreed=0
   for ((ag=1; ag<=6; ag++)); do
