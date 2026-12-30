@@ -1,5 +1,20 @@
 === email-verify mulai ===
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-FileNotFoundError: [Errno 2] No such file or directory: 'e-00.xml'
-TIDAK KETEMU try another way
+--- layar awal ---
+" on your phone or tablet"
+"Can’t use your phone?"
+"Choose how you want to sign in:"
+"Tap "
+"To help keep your account safe, Google wants to make sure it’s really you trying to sign in"
+"Try another way"
+"Unavailable because of too many attempts. Please try again later."
+"Use your phone or tablet to get a security code (even if it’s offline)"
+"Verify it’s you To help keep your account safe, Google wants to make sure it’s really you trying to sign in"
+"Verify it’s you"
+"Yes"
+"boslilin321@gmail.com"
+--- pilihan ---
+"Couldn’t sign you in"
+"Try again from a device or location where you’ve signed in before."
+"You’re trying to sign in on a device Google doesn’t recognize, and we don’t have enough information to verify that it’s you. For your protection, you can’t sign in here right now."
+"boslilin321@gmail.com"
+TIDAK KETEMU pilihan email
