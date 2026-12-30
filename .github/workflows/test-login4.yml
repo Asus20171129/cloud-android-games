@@ -49,6 +49,7 @@ jobs:
             mkdir -p out
             adb shell settings put global window_animation_scale 0
             sleep 40
+            sed -i 's/vi<=48/vi<=150/' .github/scripts/playstore-login.sh
             bash .github/scripts/playstore-login.sh login || true
             if [ -n "${ID_PROXY:-}" ]; then
               adb shell settings put global http_proxy "$ID_PROXY" || true
