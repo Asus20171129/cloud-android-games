@@ -58,3 +58,7 @@
 [login] teks setuju sudah sampai bawah (ronde 1)
 [login] layar persetujuan sudah lewat (ronde 1)
 [login] TIDAK KETEMU tombol [agree2] (i agree|saya setuju|accept|terima|setuju|got it|ok)
+[login] belum ada akun google di perangkat
+[login] SELESAI percobaan login
+[login] akun belum masuk, ulangi login dari awal (percobaan 2)
+[login] GAGAL TOTAL: akun google belum masuk setelah 2 percobaan
