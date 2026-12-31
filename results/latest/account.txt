@@ -1,13 +1,10 @@
 User UserInfo{0:Owner:4c13}:
-  Accounts: 1
-    Account {name=boslilin321@gmail.com, type=com.google}
+  Accounts: 0
   
   AccountId, Action_Type, timestamp, UID, TableName, Key
   Accounts History
-  -1,action_called_account_add,2026-12-31 11:28:34,1000,accounts,0
-  -1,action_called_account_add,2026-12-31 11:32:14,1000,accounts,1
-  1,action_account_add,2026-12-31 11:35:23,10144,accounts,2
-  1,action_clear_password,2026-12-31 11:35:23,10144,accounts,3
+  -1,action_called_account_add,2026-12-31 11:47:56,1000,accounts,0
+  -1,action_called_account_add,2026-12-31 11:51:34,1000,accounts,1
   
   Active Sessions: 0
   
@@ -18,9 +15,4 @@ User UserInfo{0:Owner:4c13}:
     ServiceInfo: AuthenticatorDescription {type=com.google.android.gm.legacyimap}, ComponentInfo{com.google.android.gm/com.android.email.service.LegacyImapAuthenticatorService}, uid 10168
   
   Account visibility:
-    boslilin321@gmail.com
-      com.google.android.apps.wellbeing, 2
-      com.google.android.apps.safetyhub, 2
-      com.google.android.apps.restore, 2
-      com.google.android.apps.messaging, 2
   
